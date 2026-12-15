@@ -1,0 +1,67 @@
+pipeline {
+
+    agent any
+
+    stages {
+
+        // 1. Download source code from GitHub
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/jaisaikumar002-debug/Jenkins-CICD-Deployment.git'
+            }
+        }
+
+        // 2. Compile stage (static HTML project)
+        stage('Compile') {
+            steps {
+                sh '''
+                    echo "Source code fetched successfully"
+                '''
+            }
+        }
+
+        // 3. Validate HTML file
+        stage('Test') {
+            steps {
+                sh '''
+                    test -f index.html
+                    echo "index.html validation successful"
+                '''
+            }
+        }
+
+        // 4. Build stage
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Building website..."
+                    ls -lh index.html
+                    echo "Build completed successfully"
+                '''
+            }
+        }
+
+        // 5. Deploy website to Nginx
+        stage('Deploy to Nginx') {
+            steps {
+                sh '''
+                    sudo cp index.html /usr/share/nginx/html/index.html
+                    sudo chmod 644 /usr/share/nginx/html/index.html
+
+                    echo "Website deployed successfully!"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed. Check Console Output.'
+        }
+    }
+}
