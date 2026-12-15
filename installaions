@@ -1,0 +1,93 @@
+#!/bin/bash
+
+# ==========================================
+# 1. UPDATE AMAZON LINUX SYSTEM
+# ==========================================
+sudo dnf update -y
+
+# ==========================================
+# 2. INSTALL JAVA 21
+# Jenkins requires Java to run
+# ==========================================
+sudo dnf install java-21-amazon-corretto -y
+
+# Verify Java installation
+java -version
+
+# ==========================================
+# 3. ADD JENKINS REPOSITORY
+# Download the official Jenkins repository
+# ==========================================
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+https://pkg.jenkins.io/redhat-stable/jenkins.repo
+
+# Import Jenkins repository signing key
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2026.key
+
+# ==========================================
+# 4. INSTALL JENKINS
+# ==========================================
+sudo dnf install jenkins -y
+
+# Enable Jenkins to start automatically after reboot
+sudo systemctl enable jenkins
+
+# Start Jenkins service
+sudo systemctl start jenkins
+
+# ==========================================
+# 5. INSTALL GIT
+# Jenkins uses Git to download source code
+# from GitHub repositories
+# ==========================================
+sudo dnf install git -y
+
+# Verify Git installation
+git --version
+
+# ==========================================
+# 6. INSTALL NGINX
+# Nginx hosts the deployed HTML website
+# ==========================================
+sudo dnf install nginx -y
+
+# Enable Nginx at system startup
+sudo systemctl enable nginx
+
+# Start Nginx service
+sudo systemctl start nginx
+
+# ==========================================
+# 7. CONFIGURE JENKINS DEPLOYMENT PERMISSIONS
+# Allow Jenkins to copy files and change permissions
+# in the Nginx website directory
+# ==========================================
+echo "jenkins ALL=(root) NOPASSWD: /usr/bin/cp, /usr/bin/chmod" | \
+sudo tee /etc/sudoers.d/jenkins-deploy
+
+# Set secure permissions on the sudoers file
+sudo chmod 440 /etc/sudoers.d/jenkins-deploy
+
+# Validate sudoers configuration
+sudo visudo -c
+
+# ==========================================
+# 8. VERIFY SERVICES
+# ==========================================
+echo "Checking Jenkins status..."
+sudo systemctl status jenkins --no-pager
+
+echo "Checking Nginx status..."
+sudo systemctl status nginx --no-pager
+
+# ==========================================
+# 9. DISPLAY JENKINS INITIAL ADMIN PASSWORD
+# Use this password for first-time Jenkins login
+# ==========================================
+echo "Your Jenkins Initial Admin Password:"
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+# ==========================================
+# INSTALLATION COMPLETED
+# ==========================================
+echo "Jenkins, Java, Git and Nginx installation completed!"
