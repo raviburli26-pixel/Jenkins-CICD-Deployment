@@ -8,7 +8,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/jaisaikumar002-debug/Jenkins-CICD-Deployment.git'
+                    url: 'https://github.com/raviburli26-pixel/Jenkins-CICD-Deployment.git'
             }
         }
 
